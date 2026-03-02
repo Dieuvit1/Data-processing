@@ -124,6 +124,12 @@ Copier le fichier dans le dossier dags attendu.
 docker compose cp dags/empty.py airflowservice:/opt/airflow/dags/
 ```
 
+Forcer la relecture des scripts python définissant des DAGs
+
+```bash
+docker compose exec airflowservice airflow dags reserialize
+```
+
 
 ## Créer un job qui se lance uniquement à la demande
 
