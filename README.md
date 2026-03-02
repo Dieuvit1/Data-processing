@@ -58,6 +58,12 @@ Une fois démarré, vous devez récupérer le mot de passe administrateur géné
 docker exec airflowlocal cat /opt/airflow/simple_auth_manager_passwords.json.generated
 ```
 
+Ou bien depuis docker compose
+
+```bash
+docker compose exec airflowservice cat /opt/airflow/simple_auth_manager_passwords.json.generated
+```
+
 Le nom d'utilisateur par défaut est admin.
 
 ## Native Linux
@@ -86,6 +92,20 @@ pip install apache-airflow
 
 Puis dans VS Code / Codium, choisissez l'interpréteur Python disponible dans l'environnement virtual nouvellement créé avec apache airflow installé.
 
+# Utilisation de UV
+
+Initialisation du projet
+
+```bash
+uv init --bare .
+```
+
+Installation du module apache-airflow
+
+```bash
+uv add apache-airflow
+```
+
 # Exercices prise de connaissance
 
 ## Créer un job vide
@@ -98,6 +118,11 @@ Solution
 
 ```
 
+Copier le fichier dans le dossier dags attendu.
+
+```bash
+docker compose cp dags/empty.py airflowservice:/opt/airflow/dags/
+```
 
 
 ## Créer un job qui se lance uniquement à la demande
