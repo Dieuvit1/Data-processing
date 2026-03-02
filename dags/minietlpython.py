@@ -19,8 +19,10 @@ with DAG(dag_id='minietlpython'):
     ext2 = PythonOperator(task_id='extract_rnd_2', python_callable=extract_random_num)
     ext3 = PythonOperator(task_id='extract_rnd_3', python_callable=extract_random_num)
     # 1 tache de transformation PythonOperator qui affiche le message transformation en cours
+    # sum 3 values from ext[1,2,3] and store in xcom key result_sum
     transform = PythonOperator(task_id='transformation', python_callable=lambda:print('transformation en cours'))
     # 1 tache de chargement PythonOperator qui affiche le message chargement en cours
+    # display the result_sum
     load = PythonOperator(task_id='chargement', python_callable=lambda:print('chargement en cours'))
     
     t1 >> [ext1, ext2, ext3] >> transform >> load
