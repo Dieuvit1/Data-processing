@@ -6,3 +6,8 @@ services:
     volumes:
       - ./dags/:/opt/airflow/dags
     command: standalone
+
+  httpdata:
+    image: nginx
+    volumes:
+      - ./data:/usr/share/nginx/html

@@ -23,9 +23,18 @@ def transform_data_sum(ti):
     ti.xcom_push(key='random_sum', value=result)
     print(f'transformation en cours: {result}')
 
+def extract_first_field(response):
+    return response.text.split(',')[0]
+
 with DAG(dag_id='httpetlpython'):
     # 3 tasks extraction PythonOperator qui recuperent un entier aleatoire entre 1 et 100
-    ext1 = PythonOperator(task_id='extract_rnd_1', python_callable=extract_random_num)
+    ext1 = HttpOperator(task_id='extract_rnd_1',
+                        http_conn_id='httpdatanumbers',
+                        endpoint='/numbers.csv',
+                        method='GET',
+                        response_filter=extract_first_field,
+                        log_response=True)
+    # HttpOperator to get the second field
     ext2 = PythonOperator(task_id='extract_rnd_2', python_callable=extract_random_num)
     ext3 = PythonOperator(task_id='extract_rnd_3', python_callable=extract_random_num)
     # 1 tache de transformation PythonOperator qui affiche le message transformation en cours
@@ -35,6 +44,6 @@ with DAG(dag_id='httpetlpython'):
     # display the result_sum
     load = PythonOperator(task_id='chargement', python_callable=lambda ti:print(f'chargement en cours {ti.xcom_pull(key="random_sum", task_ids="transformation")}'))
     
-    t1 >> [ext1, ext2, ext3] >> transform >> load
+    [ext1, ext2, ext3] >> transform >> load
     
     
