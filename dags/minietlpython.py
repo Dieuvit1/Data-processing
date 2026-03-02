@@ -14,11 +14,13 @@ def extract_random_num(ti):
 
 def transform_data_sum(ti):
     # get xcom data from ext1
+    random_num_1 = ti.xcom_pull(key='random_num', task_ids='extract_rnd_1')
     # get xcom data from ext2
     # get xcom data from ext3
     # sum data from 3 tasks
+    result = random_num_1
     # save/push result to xcom space
-    print('transformation en cours')
+    print(f'transformation en cours: {result}')
 
 with DAG(dag_id='minietlpython'):
     t1 = BashOperator(task_id='displayenv', bash_command='ls && pwd')
