@@ -14,12 +14,13 @@ def extract_random_num(ti):
 
 def transform_data_sum(ti):
     # get xcom data from ext1
-    random_num_1 = ti.xcom_pull(key='random_num', task_ids='extract_rnd_1')
     # get xcom data from ext2
     # get xcom data from ext3
+    random_num_array = ti.xcom_pull(key='random_num', task_ids=[f'extract_rnd_{i}' for i in range(1, 4)])
     # sum data from 3 tasks
-    result = random_num_1
+    result = sum(random_num_array)
     # save/push result to xcom space
+    ti.xcom_push(key='random_sum', value=result)
     print(f'transformation en cours: {result}')
 
 with DAG(dag_id='minietlpython'):
@@ -33,7 +34,7 @@ with DAG(dag_id='minietlpython'):
     transform = PythonOperator(task_id='transformation', python_callable=transform_data_sum)
     # 1 tache de chargement PythonOperator qui affiche le message chargement en cours
     # display the result_sum
-    load = PythonOperator(task_id='chargement', python_callable=lambda ti:print(f'chargement en cours {ti}'))
+    load = PythonOperator(task_id='chargement', python_callable=lambda ti:print(f'chargement en cours {ti.xcom_pull(key="random_sum", task_ids="transformation")}'))
     
     t1 >> [ext1, ext2, ext3] >> transform >> load
     
