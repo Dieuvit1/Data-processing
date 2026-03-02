@@ -1,10 +1,27 @@
 # dag import
+from airflow.sdk import DAG
+from airflow.providers.standard.operators.python import PythonOperator
+from airflow.providers.standard.operators.bash import BashOperator
+import random
 
 # see PythonOperator https://airflow.apache.org/docs/apache-airflow-providers-standard/stable/operators/python.html#howto-operator-pythonoperator
 
-with DAG():
-    ...
+def extract_random_num():
+    result = random.randint(1, 100)
+    print(result)
+    return result
+
+with DAG(dag_id='minietlpython'):
+    t1 = BashOperator(task_id='displayenv', bash_command='ls && pwd')
     # 3 tasks extraction PythonOperator qui recuperent un entier aleatoire entre 1 et 100
+    ext1 = PythonOperator(task_id='extract_rnd_1', python_callable=extract_random_num)
+    ext2 = PythonOperator(task_id='extract_rnd_2', python_callable=extract_random_num)
+    ext3 = PythonOperator(task_id='extract_rnd_3', python_callable=extract_random_num)
     # 1 tache de transformation PythonOperator qui affiche le message transformation en cours
+    transform = PythonOperator(task_id='transformation', python_callable=lambda:print('transformation en cours'))
     # 1 tache de chargement PythonOperator qui affiche le message chargement en cours
+    load = PythonOperator(task_id='chargement', python_callable=lambda:print('chargement en cours'))
+    
+    t1 >> [ext1, ext2, ext3] >> transform >> load
+    
     
