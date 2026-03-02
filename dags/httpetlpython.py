@@ -7,6 +7,7 @@ import random
 # see PythonOperator https://airflow.apache.org/docs/apache-airflow-providers-standard/stable/operators/python.html#howto-operator-pythonoperator
 
 def extract_random_num(ti):
+    random.seed(100)
     result = random.randint(1, 100)
     print(result)
     ti.xcom_push(key='random_num', value=result)
@@ -16,15 +17,19 @@ def transform_data_sum(ti):
     # get xcom data from ext1
     # get xcom data from ext2
     # get xcom data from ext3
-    random_num_array = ti.xcom_pull(key='random_num', task_ids=[f'extract_rnd_{i}' for i in range(1, 4)])
+    random_num_array = ti.xcom_pull(key='return_value', task_ids=[f'extract_rnd_{i}' for i in range(1, 4)])
     # sum data from 3 tasks
-    result = sum(random_num_array)
+    result = sum(map(int, random_num_array))
     # save/push result to xcom space
     ti.xcom_push(key='random_sum', value=result)
     print(f'transformation en cours: {result}')
 
 def extract_first_field(response):
     return response.text.split(',')[0]
+
+def extract_second_field(response):
+    return response.text.split(',')[1]
+    
 
 with DAG(dag_id='httpetlpython'):
     # 3 tasks extraction PythonOperator qui recuperent un entier aleatoire entre 1 et 100
@@ -35,7 +40,12 @@ with DAG(dag_id='httpetlpython'):
                         response_filter=extract_first_field,
                         log_response=True)
     # HttpOperator to get the second field
-    ext2 = PythonOperator(task_id='extract_rnd_2', python_callable=extract_random_num)
+    ext2 = HttpOperator(task_id='extract_rnd_2',
+                        http_conn_id='httpdatanumbers',
+                        endpoint='/numbers.csv',
+                        method='GET',
+                        response_filter=extract_second_field,
+                        log_response=True)
     ext3 = PythonOperator(task_id='extract_rnd_3', python_callable=extract_random_num)
     # 1 tache de transformation PythonOperator qui affiche le message transformation en cours
     # sum 3 values from ext[1,2,3] and store in xcom key result_sum

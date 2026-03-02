@@ -138,7 +138,8 @@ Aide : `BashOperator`
 Solution
 
 ```python
-
+with DAG(dag_id='minietlpython'):
+    t1 = BashOperator(task_id='displayenv', bash_command='ls && pwd')
 ```
 
 
