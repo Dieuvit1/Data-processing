@@ -6,9 +6,10 @@ import random
 
 # see PythonOperator https://airflow.apache.org/docs/apache-airflow-providers-standard/stable/operators/python.html#howto-operator-pythonoperator
 
-def extract_random_num():
+def extract_random_num(ti):
     result = random.randint(1, 100)
     print(result)
+    ti.xcom_push(key='random_num', value=result)
     return result
 
 with DAG(dag_id='minietlpython'):
