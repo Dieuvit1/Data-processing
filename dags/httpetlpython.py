@@ -2,6 +2,7 @@
 from airflow.sdk import DAG
 from airflow.providers.standard.operators.python import PythonOperator
 from airflow.providers.http.operators.http import HttpOperator
+from airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator
 import random
 
 # see PythonOperator https://airflow.apache.org/docs/apache-airflow-providers-standard/stable/operators/python.html#howto-operator-pythonoperator
@@ -52,8 +53,20 @@ with DAG(dag_id='httpetlpython'):
     transform = PythonOperator(task_id='transformation', python_callable=transform_data_sum)
     # 1 tache de chargement PythonOperator qui affiche le message chargement en cours
     # display the result_sum
-    load = PythonOperator(task_id='chargement', python_callable=lambda ti:print(f'chargement en cours {ti.xcom_pull(key="random_sum", task_ids="transformation")}'))
-    
-    [ext1, ext2, ext3] >> transform >> load
+    load_create_table = SQLExecuteQueryOperator(
+        task_id='load_create_table',
+        conn_id='datawarehouse',
+        sql="""
+            CREATE TABLE IF NOT EXISTS result_sum(value INT);
+        """
+    )
+    load_insert_data = SQLExecuteQueryOperator(
+        task_id='load_insert_data',
+        conn_id='datawarehouse',
+        sql="""
+            INSERT INTO result_sum(value) VALUES (12212);
+        """
+    )    
+    [ext1, ext2, ext3] >> transform >> load_create_table >> load_insert_data
     
     

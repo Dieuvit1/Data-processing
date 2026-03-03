@@ -11,3 +11,9 @@ services:
     image: nginx
     volumes:
       - ./data:/usr/share/nginx/html
+
+  datawarehouse:
+    image: postgres
+    environment:
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=dwh
