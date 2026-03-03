@@ -434,4 +434,15 @@ Ajouter la ligne `outlets=[audit_log_elt_dataset]` dans la tâche loadData
 
 ## Implémentation tentative d'intrusion
 
-Appliquer les démaraches d'intégration de données au fichier de log des tentatives d'intrusion.
+Appliquer les démarches d'intégration de données au fichier de log des tentatives d'intrusion.
+
+Les tentatives d'intrusion sont disponibles dans le fichier [public_network_log.zip](https://drive.google.com/file/d/1Zv3njVIohwX6jK4OlHfsVJjuCGCahbKa/view?usp=drive_link). Vous avez également un second fichier [dbip-country-lite-2026-01.zip](https://drive.google.com/file/d/1AQjfEdc1uGn40jgOXl-7qe7xmnQKalaI/view?usp=drive_link) mis à disposition qui permet d'effectuer une correspondance entre les adresses IP et leur emplacement géographique.
+
+Pour effectuer les transformations, vous devez suivre les étapes suivantes :
+
+* rendre accessible les 2 fichiers zip via un service http, l'un sur nginx, l'autre via httpd
+* filtrer les données présentes dans le fichier dbip pour ne conserver que les IPs au format IPv4 (horizontal)
+* filtrer les données présentes (vertical) dans le fichier public_network : supprimer la colonne dest_ip
+* Traduire les adresses IPs du fichier public_network en code pays
+* Extraire les valeurs uniques des colonnes représentant des classes pour alimenter les dimensions
+
