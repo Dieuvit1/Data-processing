@@ -4,6 +4,7 @@ from airflow.providers.standard.operators.python import PythonOperator
 from airflow.providers.http.operators.http import HttpOperator
 from airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator
 import random
+import datetime
 
 # see PythonOperator https://airflow.apache.org/docs/apache-airflow-providers-standard/stable/operators/python.html#howto-operator-pythonoperator
 
@@ -32,7 +33,7 @@ def extract_second_field(response):
     return response.text.split(',')[1]
     
 
-with DAG(dag_id='httpetlpython'):
+with DAG(dag_id='httpetlpython', schedule=datetime.timedelta(seconds=30)):
     # 3 tasks extraction PythonOperator qui recuperent un entier aleatoire entre 1 et 100
     ext1 = HttpOperator(task_id='extract_rnd_1',
                         http_conn_id='httpdatanumbers',
@@ -64,7 +65,7 @@ with DAG(dag_id='httpetlpython'):
         task_id='load_insert_data',
         conn_id='datawarehouse',
         sql="""
-            INSERT INTO result_sum(value) VALUES (12212);
+            INSERT INTO result_sum(value) VALUES ({{ task_instance.xcom_pull(key='random_sum', task_ids='transformation') }});
         """
     )    
     [ext1, ext2, ext3] >> transform >> load_create_table >> load_insert_data
