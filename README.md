@@ -446,3 +446,4 @@ Pour effectuer les transformations, vous devez suivre les étapes suivantes :
 * Traduire les adresses IPs du fichier public_network en code pays
 * Extraire les valeurs uniques des colonnes représentant des classes pour alimenter les dimensions
 
+![](./schema-tp-intrusion.drawio.png)
