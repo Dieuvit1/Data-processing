@@ -11,7 +11,7 @@ with DAG(
         start_date=datetime.datetime(2026, 3, 1),
         is_paused_upon_creation=False,
         catchup=True):
-    EmptyOperator(task_id='t1')
+    t = EmptyOperator(task_id='t1')
     
 with DAG(
         dag_id='test_schedule_timedelta',
