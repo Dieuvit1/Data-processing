@@ -25,6 +25,16 @@ def process_filter_remove_col(task_instance):
     df_filtered = df[['Source_IP', 'Destination_IP', 'Port', 'Request_Type', 'Payload_Size', 'User_Agent', 'Status', 'Intrusion']]
     return df_filtered
 
+def process_convert_ipv4(task_instance):
+    df = task_instance.xcom_pull(key='return_value', task_ids=['filter_ipv4'])
+    print(df[0:2])
+    print(type(df))
+    
+def process_convert_ipv4_pub(task_instance):
+    df = task_instance.xcom_pull(key='return_value', task_ids=['filter_remove_col'])
+    print(df[0:2])
+    print(type(df))
+
 with DAG(dag_id='intrusion'):
     extract_dbip = HttpOperator(
         task_id='extract_dbip',
@@ -41,11 +51,16 @@ with DAG(dag_id='intrusion'):
     filter_ipv4 = PythonOperator(
         task_id='filter_ipv4',
         python_callable=process_filter_ipv4)
-    convert_into_ipv4 = EmptyOperator(task_id='convert_into_ipv4')
+    convert_into_ipv4 = PythonOperator(
+        task_id='convert_into_ipv4',
+        python_callable=process_convert_ipv4
+        )
     filter_remove_col = PythonOperator(
         task_id='filter_remove_col',
         python_callable=process_filter_remove_col)
-    convert_into_ipv4_pub = EmptyOperator(task_id='convert_into_ipv4_pub')
+    convert_into_ipv4_pub = PythonOperator(
+        task_id='convert_into_ipv4_pub',
+        python_callable=process_convert_ipv4_pub)
     map_ip_country = EmptyOperator(task_id='map_ip_country')
     load = EmptyOperator(task_id='load')
     
