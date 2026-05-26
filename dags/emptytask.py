@@ -16,3 +16,5 @@ with DAG(dag_id='emptytask2'):
     
     extract.set_downstream(transform)
     load.set_upstream(transform)
+    
+#    extract >> transform >> load
