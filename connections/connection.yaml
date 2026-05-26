@@ -1,0 +1,27 @@
+httpdata_nginx_intrusion:
+  conn_type: http
+  description: Service nginx exposant le fichier public_network_logs.csv
+  host: httpdata_nginx_intrusion
+  login: null
+  password: null
+  schema: http
+  port: 80
+  extra: null
+httpdata_apache_intrusion:
+  conn_type: http
+  description: Service httpd exposant le fichier dbip-country-lite-2026-01.csv
+  host: httpdata_apache_intrusion
+  login: null
+  password: null
+  schema: http
+  port: 80
+  extra: null
+datawarehouse:
+  conn_type: postgres
+  description: Base PostgreSQL du TP intrusion
+  host: datawarehouse
+  login: postgres
+  password: password
+  schema: dwh
+  port: 5432
+  extra: null
